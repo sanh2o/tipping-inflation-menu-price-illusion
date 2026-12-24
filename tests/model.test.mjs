@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mealBill } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('4 tipping regimes listed', () => assert.equal(data.regimes.length, 4));
+test('2015 base $100 + 15% + 8% = $123', () => assert.equal(mealBill(100, 0, 15, 8).total, 123));
+test('25% menu + 22% vs 15% jumps tip dollars by > 83%', () => { const a=mealBill(100,0,15,8).tip, b=mealBill(100,25,22,8).tip; assert.ok(b/a > 1.83); });
+test('total = sub + tax + tip', () => { const r=mealBill(100,25,22,8); assert.ok(Math.abs(r.total-(r.sub+r.tax+r.tip))<1e-9); });
+test('zero tip regime equals sub + tax', () => assert.equal(mealBill(100, 0, 0, 10).total, 110));
+test('menu inflation scales total linearly when % fixed', () => assert.ok(Math.abs(mealBill(100,50,15,8).total / mealBill(100,0,15,8).total - 1.5) < 1e-9));
+test('2026 double case > $160 total', () => assert.ok(mealBill(100, 25, 22, 8).total > 160));
+test('2026 double vs 2015 adds > $39 total', () => assert.ok(mealBill(100,25,22,8).total - mealBill(100,0,15,8).total > 39));
+test('zero inflation and zero fees returns base', () => assert.equal(mealBill(80, 0, 0, 0).total, 80));
+test('tip scales linearly with tipPct', () => assert.ok(Math.abs(mealBill(100,20,20,8).tip / mealBill(100,20,10,8).tip - 2) < 1e-9));
+test('regimes sorted ascending by total', () => { for(let i=0;i<3;i++) assert.ok(mealBill(100,data.regimes[i].infl,data.regimes[i].tip,data.regimes[i].tax).total < mealBill(100,data.regimes[i+1].infl,data.regimes[i+1].tip,data.regimes[i+1].tax).total); });
+test('tax scales with subtotal', () => assert.equal(mealBill(100, 50, 0, 10).tax, 15));

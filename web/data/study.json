@@ -1,0 +1,1 @@
+{"schema":"tip-infl-v1","regimes":[{"id":"jp_0","label":"No-tip baseline (0% tip, 10% tax)","infl":0,"tip":0,"tax":10},{"id":"us_2015","label":"2015 US norm (15% tip, 8% tax)","infl":0,"tip":15,"tax":8},{"id":"infl_only","label":"2026 +25% menu, 15% tip held","infl":25,"tip":15,"tax":8},{"id":"double","label":"2026 +25% menu + 22% POS preset","infl":25,"tip":22,"tax":8}]}

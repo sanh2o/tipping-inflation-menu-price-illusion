@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tipping Inflation Compounding Math</title>
+<meta name="description" content="Why does raising a meal by 25% AND bumping tip presets from 15% to 22% hike the tip dollar amount by 83%?">
+<meta property="og:title" content="Tipping Inflation Compounding Math">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #365 · Strange money & economic traps · MoneyAtlas · US / CA / GB / JP</div>
+  <h1>Why does raising a meal by 25% AND bumping tip presets from 15% to 22% hike the tip dollar amount by 83%?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Total checkout bill ($) on a $100 (2015) restaurant meal</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Because tips are a percentage of the post-inflation subtotal, tip dollars compound BOTH food inflation AND preset creep.</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">2015 vs. 2026 restaurant bill breakdown</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { mealBill } from './js/model.js';
+renderChrome({ brandMain: "Higher Price \u00d7 Higher %", brandSub: "Double-Compounded Dining Bill", repo: "https://github.com/sanh2o/tipping-inflation-menu-price-illusion", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rows=data.regimes.map(r=>({...r,...mealBill(100,r.infl,r.tip,r.tax)}));
+const jt=(rows[3].tip/rows[1].tip-1)*100;
+document.getElementById('thesis').innerHTML = `Percentages compound invisibly. When menus rise <strong>+25%</strong> and tablet prompts climb from <strong>15% to 22%</strong>, total tip dollars explode by <strong>+${jt.toFixed(0)}%</strong> ($15 → $${rows[3].tip.toFixed(2)}) — lifting a $123 meal to <strong>$${rows[3].total.toFixed(2)}</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>$110.00</b><span>Japan 0% tip (10% tax)</span></div><div class="kpi"><b>$123.00</b><span>2015 US (15% tip)</span></div><div class="kpi warn"><b>$${rows[3].total.toFixed(2)}</b><span>2026 +25% &amp; 22% tip</span></div><div class="kpi warn"><b>+${jt.toFixed(0)}%</b><span>Tip-dollar surge</span></div>`;
+const W=680, H=195, sx=scale(0, 185, 225, W-75);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+rows.forEach((r,i)=>{const y=18+i*42, ws=sx(r.sub)-225, wt=sx(r.tax)-225, wp=sx(r.tip)-225;text(g,217,y+17,r.label,{'text-anchor':'end','font-size':10});const b=svg('rect',{x:225,y:y+2,width:ws,height:24,rx:2,fill:COL.teal},g);svg('rect',{x:225+ws,y:y+2,width:wt,height:24,rx:0,fill:COL.ochre},g);svg('rect',{x:225+ws+wt,y:y+2,width:wp,height:24,rx:2,fill:COL.terra},g);text(g,225+ws+wt+wp+6,y+18,`$${r.total.toFixed(2)}`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>Sub: $${r.sub.toFixed(2)} · Tax: $${r.tax.toFixed(2)} · Tip: $${r.tip.toFixed(2)}`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Regime</th><th class="num">Menu Sub</th><th class="num">Tax</th><th class="num">Tip $</th><th class="num">Total</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">$${r.sub.toFixed(2)}</td><td class="num">$${r.tax.toFixed(2)}</td><td class="num">$${r.tip.toFixed(2)}</td><td class="num">$${r.total.toFixed(2)}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>
